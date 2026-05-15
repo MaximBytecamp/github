@@ -1,0 +1,968 @@
+================================================================
+  ВСЕ ПРАКТИЧЕСКИЕ КОМАНДЫ КУРСА — ИЗУЧЕНИЕ GITHUB
+  Сквозной проект: weather-cli
+================================================================
+
+Этот файл содержит все команды из прикладных отработок и контрольных
+точек курса. Можно копировать построчно в терминал и проверять
+результат.
+
+Условные обозначения:
+  # ...        — пояснение, не выполняй
+  $ ...        — команда для терминала
+  ↓            — ожидаемый вывод (для сверки)
+  (UI)         — действие в браузере на github.com
+
+USERNAME везде замени на свой ник GitHub.
+
+
+================================================================
+  УРОК 3 — ПРОВЕРКА УСТАНОВКИ GIT
+================================================================
+Сюжет: ты пересел за новый ноутбук и проверяешь, готов ли Git.
+
+$ git --version
+↓ git version 2.42.0 (число может отличаться)
+
+$ which git
+# Windows (Git Bash): where git
+↓ /usr/bin/git (или другой путь)
+
+$ git config --list --show-origin --global
+↓ пусто, если ничего ещё не настроено
+
+
+================================================================
+  УРОК 4 — НАСТРОЙКА GIT (ОДИН РАЗ НАВСЕГДА)
+================================================================
+Сюжет: подпись под коммитами и удобные алиасы.
+
+$ git config --global user.name "Иван Петров"
+$ git config --global user.email "ivan@example.com"
+$ git config --global init.defaultBranch main
+$ git config --global alias.st status
+$ git config --global alias.lg "log --oneline --graph --all --decorate"
+
+# Проверка:
+$ git config --list --global
+↓ user.name=Иван Петров
+↓ user.email=ivan@example.com
+↓ init.defaultbranch=main
+↓ alias.st=status
+↓ alias.lg=log --oneline --graph --all --decorate
+
+
+================================================================
+  КОНТРОЛЬНАЯ ТОЧКА 1 — ПРОВЕРКА БАЗОВОЙ УСТАНОВКИ
+================================================================
+
+1. Открой терминал (macOS: Terminal, Windows: Git Bash, Linux: Ctrl+Alt+T)
+
+2. $ git --version
+   ↓ git version 2.42.0
+
+3. $ git config --global user.name "Твоё Имя"
+   $ git config --global user.email "твой_email@example.com"
+   $ git config --global init.defaultBranch main
+
+4. $ git config --list --global
+
+5. (UI) Зарегистрируйся на github.com, включи 2FA в Settings
+
+
+================================================================
+  УРОК 5 — НАЧАЛО ПРОЕКТА WEATHER-CLI
+================================================================
+Сюжет: создаём папку утилиты погоды и ставим её под Git.
+
+$ mkdir weather-cli
+$ cd weather-cli
+
+$ git init
+↓ Initialized empty Git repository in ~/weather-cli/.git/
+
+$ ls -la
+↓ должна быть скрытая папка .git
+
+$ git status
+↓ On branch main
+↓ No commits yet
+↓ nothing to commit (create/copy files and use "git add" to track)
+
+
+================================================================
+  УРОК 6 — ТРИ СОСТОЯНИЯ ФАЙЛА
+================================================================
+Сюжет: проводим файл через untracked → staged → committed.
+
+$ echo "first line" > notes.txt
+
+$ git status
+↓ Untracked files:
+↓   notes.txt
+
+$ git add notes.txt
+
+$ git status
+↓ Changes to be committed:
+↓   new file:   notes.txt
+
+$ git commit -m "add notes file"
+↓ [main (root-commit) a3f2c1b] add notes file
+↓  1 file changed, 1 insertion(+)
+
+$ git status
+↓ On branch main
+↓ nothing to commit, working tree clean
+
+
+================================================================
+  УРОК 7 — ДВА АККУРАТНЫХ КОММИТА
+================================================================
+Сюжет: добавляем README, потом заглушку main.py.
+
+$ echo "# Weather CLI" > README.md
+$ git add README.md
+$ git commit -m "docs: add project README"
+↓ [main 1f4c8e2] docs: add project README
+
+$ echo "print(\"Hello, weather!\")" > main.py
+$ git add main.py
+$ git commit -m "feat: add main script stub"
+↓ [main 7b2a9c1] feat: add main script stub
+
+$ git log --oneline
+↓ 7b2a9c1 feat: add main script stub
+↓ 1f4c8e2 docs: add project README
+
+
+================================================================
+  УРОК 8 — ИЗУЧЕНИЕ ИСТОРИИ
+================================================================
+Сюжет: ищем нужное в истории большого репозитория.
+
+$ git log --oneline
+
+$ git log --oneline --graph --all --decorate
+
+$ git log --grep="feat"
+
+$ git show HEAD
+
+$ git show HEAD~1 --stat
+
+# Бонус: history of one file
+$ git log --follow main.py
+
+# Кто написал каждую строку
+$ git blame main.py
+
+
+================================================================
+  УРОК 9 — ОТКАТ РАЗНЫХ ОШИБОК
+================================================================
+Сюжет: четыре сценария отката.
+
+# 1. Создал untracked файл — удаляем
+$ echo "wrong text" > broken.txt
+$ rm broken.txt
+
+# 2. Случайно добавил в staging — убираем
+$ echo "draft" > draft.txt
+$ git add draft.txt
+$ git status
+↓ Changes to be committed: new file: draft.txt
+
+$ git restore --staged draft.txt
+$ git status
+↓ Untracked files: draft.txt
+
+# 3. Сделал коммит, откатываем с сохранением
+$ git add draft.txt
+$ git commit -m "wip"
+$ git reset --soft HEAD~1
+$ git status
+↓ Changes to be committed: new file: draft.txt
+
+# 4. Очистка
+$ git restore --staged draft.txt
+$ rm draft.txt
+
+
+================================================================
+  УРОК 10 — ЗАЩИТА ОТ МУСОРА И СЕКРЕТОВ
+================================================================
+Сюжет: настраиваем .gitignore до того, как мусор попадёт в историю.
+
+$ echo "API_KEY=sk-real-secret" > .env
+$ mkdir -p logs
+$ echo "..." > logs/app.log
+$ mkdir node_modules
+$ touch node_modules/lodash.js
+
+$ git status
+↓ Untracked files: .env, logs/, node_modules/
+
+# Создаём .gitignore
+$ cat > .gitignore << 'EOF'
+.env
+logs/
+*.log
+node_modules/
+EOF
+
+$ git status
+↓ Untracked files: .gitignore
+
+$ git add .gitignore
+$ git commit -m "chore: add gitignore"
+
+# Проверка
+$ git ls-files
+↓ должен показать ТОЛЬКО отслеживаемые файлы, без .env/logs/node_modules
+
+
+================================================================
+  КОНТРОЛЬНАЯ ТОЧКА 2 — ЛОКАЛЬНЫЙ РЕПОЗИТОРИЙ С ИСТОРИЕЙ
+================================================================
+
+1. $ cd ~
+   $ mkdir notes-app
+   $ cd notes-app
+   $ git init
+
+2. # Создай .gitignore
+   $ cat > .gitignore << 'EOF'
+*.log
+.env
+.DS_Store
+node_modules/
+__pycache__/
+EOF
+
+3. $ touch README.md
+   $ echo "# Notes App" > README.md
+   $ git add .gitignore README.md
+   $ git commit -m "chore: initial project structure"
+
+4. $ echo "console.log('hello');" > app.js
+   $ git add app.js
+   $ git commit -m "feat: add basic app.js"
+
+5. # Намеренно с ошибкой
+   $ echo "TODO: secret password" > .env
+   $ echo "console.log('feature');" >> app.js
+   $ git add .
+   $ git commit -m "feat: add feature and config"
+   $ git ls-files          # .env здесь быть не должно
+
+6. # Откат
+   $ git reset --soft HEAD~1
+   $ git status
+   $ git commit -m "feat: add feature logging"
+
+7. $ git log --oneline
+
+
+================================================================
+  УРОК 11 — НАСТРОЙКА ПРОФИЛЯ GITHUB
+================================================================
+В основном UI. Локально:
+
+$ git config --global user.email "12345678+USERNAME@users.noreply.github.com"
+# (только если включил private email в Settings → Emails)
+
+
+================================================================
+  УРОК 12 — SSH-КЛЮЧ
+================================================================
+Сюжет: настраиваем SSH, чтобы не вводить пароль при push.
+
+$ ls -la ~/.ssh/id_ed25519.pub 2>/dev/null || echo "ключа нет"
+
+$ ssh-keygen -t ed25519 -C "ivan@example.com"
+# на все вопросы — Enter
+↓ Your identification has been saved in ~/.ssh/id_ed25519
+↓ Your public key has been saved in ~/.ssh/id_ed25519.pub
+
+$ cat ~/.ssh/id_ed25519.pub
+↓ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5... ivan@example.com
+
+# Скопировать в буфер
+# macOS:
+$ pbcopy < ~/.ssh/id_ed25519.pub
+# Linux:
+$ cat ~/.ssh/id_ed25519.pub
+# Windows (Git Bash):
+$ clip < ~/.ssh/id_ed25519.pub
+
+# (UI) GitHub → Settings → SSH and GPG keys → New SSH key → вставь
+
+$ ssh -T git@github.com
+# первый раз: yes на доверие хосту
+↓ Hi USERNAME! You've successfully authenticated...
+
+
+================================================================
+  УРОК 13 — ПРИВЯЗКА К GITHUB
+================================================================
+Сюжет: создаём пустой репозиторий на GitHub и связываем.
+
+# (UI) GitHub → New → имя weather-cli → Public → без README/.gitignore/license
+
+$ git remote add origin git@github.com:USERNAME/weather-cli.git
+
+$ git remote -v
+↓ origin    git@github.com:USERNAME/weather-cli.git (fetch)
+↓ origin    git@github.com:USERNAME/weather-cli.git (push)
+
+$ git branch -M main
+
+# Если опечатался в URL:
+$ git remote set-url origin git@github.com:USERNAME/weather-cli.git
+
+
+================================================================
+  УРОК 14 — PUSH И PULL (СИНХРОНИЗАЦИЯ)
+================================================================
+Сюжет: полный цикл обмена изменениями.
+
+$ git push -u origin main
+↓ * [new branch]      main -> main
+↓ branch 'main' set up to track 'origin/main'.
+
+# (UI) Открой репу на GitHub, увидь файлы и коммиты
+
+# (UI) Через карандаш отредактируй README.md и закоммить «через веб»
+
+$ git pull
+↓ Updating 7b2a9c1..c8f3e21
+↓ Fast-forward
+
+$ echo "" >> README.md
+$ git commit -am "docs: small README tweak"
+$ git push
+
+$ git fetch && git status
+↓ Your branch is up to date with 'origin/main'.
+
+
+================================================================
+  УРОК 15 — КЛОНИРОВАНИЕ ЧУЖОЙ РЕПЫ (БОКОВОЕ УПРАЖНЕНИЕ)
+================================================================
+Сюжет: исследуем большой реальный проект.
+
+$ cd ~ && mkdir -p experiments && cd experiments
+
+$ git clone --depth 1 https://github.com/sindresorhus/awesome.git
+↓ Cloning into 'awesome'...
+
+$ cd awesome
+$ ls
+↓ code-of-conduct.md  contributing.md  README.md ...
+
+$ git remote -v
+↓ origin    https://github.com/sindresorhus/awesome.git (fetch/push)
+
+$ git log --oneline | head
+
+# Возврат в основной проект
+$ cd ~/weather-cli
+
+
+================================================================
+  КОНТРОЛЬНАЯ ТОЧКА 3 — ПУБЛИКАЦИЯ НА GITHUB
+================================================================
+
+1. $ ls -la ~/.ssh/id_ed25519.pub 2>/dev/null || echo "нет ключа"
+
+2. # Если нет ключа:
+   $ ssh-keygen -t ed25519 -C "твой_email@example.com"
+   # Enter на все вопросы
+
+3. # macOS
+   $ pbcopy < ~/.ssh/id_ed25519.pub
+   # (UI) GitHub → Settings → SSH and GPG keys → New SSH key → вставь
+
+4. $ ssh -T git@github.com
+   ↓ Hi USERNAME!
+
+5. (UI) New repository → notes-app → Public → без README
+
+6. $ cd ~/notes-app
+   $ git remote add origin git@github.com:USERNAME/notes-app.git
+   $ git branch -M main
+   $ git remote -v
+
+7. $ git push -u origin main
+
+8. (UI) README.md → правка через карандаш → Commit
+
+9. $ git pull
+   $ git log --oneline
+
+10. (UI) About → шестерёнка → Description + Topics
+
+
+================================================================
+  УРОК 16 — РАБОТА С ВЕТКАМИ
+================================================================
+Сюжет: добавляем фичу прогноза на неделю.
+
+$ git checkout -b feature/weekly-forecast
+↓ Switched to a new branch 'feature/weekly-forecast'
+
+$ git branch
+↓ * feature/weekly-forecast
+↓   main
+
+$ echo "def weekly(): pass" >> main.py
+$ git commit -am "feat: stub weekly forecast"
+
+$ git push -u origin feature/weekly-forecast
+
+$ git checkout main
+$ cat main.py
+# weekly здесь нет
+
+$ git branch --merged
+$ git branch -D feature/weekly-forecast 2>/dev/null
+
+
+================================================================
+  УРОК 17 — FAST-FORWARD И THREE-WAY MERGE
+================================================================
+Сюжет: чувствуем разницу между двумя видами merge.
+
+# Fast-forward
+$ git checkout -b feature/a
+$ echo "// A" >> main.py
+$ git commit -am "feat: A"
+
+$ git checkout main
+$ git merge feature/a
+↓ Updating ...
+↓ Fast-forward
+
+# Three-way merge — обе ветки развиваются
+$ git checkout -b feature/b
+$ echo "// B" >> main.py
+$ git commit -am "feat: B"
+
+$ git checkout main
+$ echo "// MAIN" >> README.md
+$ git commit -am "docs: tweak"
+
+$ git merge feature/b
+↓ Merge made by the 'recursive' strategy.
+
+$ git log --oneline --graph --all
+
+
+================================================================
+  УРОК 18 — НАМЕРЕННЫЙ КОНФЛИКТ И РАЗРЕШЕНИЕ
+================================================================
+Сюжет: создаём конфликт сами, чтобы перестать бояться.
+
+$ echo "version: 1" > config.txt
+$ git add config.txt
+$ git commit -m "init config"
+
+# Ветка A
+$ git checkout -b feature/a-config
+$ echo "version: 2 (from A)" > config.txt
+$ git commit -am "config: bump A"
+
+# Ветка B
+$ git checkout main
+$ git checkout -b feature/b-config
+$ echo "version: 2 (from B)" > config.txt
+$ git commit -am "config: bump B"
+
+# Сливаем A
+$ git checkout main
+$ git merge feature/a-config
+↓ Fast-forward
+
+# Пытаемся слить B — конфликт
+$ git merge feature/b-config
+↓ Auto-merging config.txt
+↓ CONFLICT (content): Merge conflict in config.txt
+
+# Открой config.txt в редакторе, увидишь маркеры:
+# <<<<<<<
+# version: 2 (from A)
+# =======
+# version: 2 (from B)
+# >>>>>>>
+#
+# Замени всё содержимое на финальную версию:
+$ echo "version: 2" > config.txt
+
+$ git add config.txt
+$ git commit -m "merge: resolve config conflict"
+
+
+================================================================
+  УРОК 19 — ПЕРВЫЙ PULL REQUEST
+================================================================
+Сюжет: открываем полноценный PR с описанием.
+
+# (UI) Issues → New issue → "Add CLI argument for city" → Submit
+# Запомни номер (например, #1)
+
+$ git checkout -b feature/city-arg
+
+$ cat > main.py << 'EOF'
+import sys
+city = sys.argv[1] if len(sys.argv) > 1 else "Moscow"
+print(f"Weather in {city}")
+EOF
+
+$ git commit -am "feat: accept city as CLI arg"
+$ git push -u origin feature/city-arg
+↓ remote: Create a pull request for 'feature/city-arg' on GitHub by visiting:
+
+# (UI) Открой ссылку, в описании напиши "Closes #1"
+# (UI) Squash and merge → Delete branch
+# (UI) Проверь, что issue #1 закрылся автоматически
+
+
+================================================================
+  УРОК 20 — REVIEW И ЗАЩИТА MAIN
+================================================================
+
+# (UI) Files changed → клик по строке → "consider extracting to function"
+# (UI) Add a suggestion (предложи конкретную правку)
+# (UI) Review changes → Approve → Submit
+
+# (UI) Settings → Branches → Add branch protection rule
+#      Branch name pattern: main
+#      ✓ Require a pull request before merging
+#      ✓ Require status checks to pass
+
+# Проверяем, что прямой push в main отбивается:
+$ echo "test" >> README.md
+$ git commit -am "test push"
+$ git push
+↓ remote: error: GH006: Protected branch update failed...
+
+# Откатываем тестовый коммит:
+$ git reset --hard HEAD~1
+
+
+================================================================
+  УРОК 21 — FIRST CONTRIBUTIONS (БОКОВОЕ УПРАЖНЕНИЕ)
+================================================================
+Сюжет: классический fork-workflow на учебной репе.
+
+# (UI) Открой github.com/firstcontributions/first-contributions
+# (UI) Кнопка Fork → создаётся копия в твоём профиле
+
+$ cd ~/experiments
+$ git clone git@github.com:USERNAME/first-contributions.git
+$ cd first-contributions
+
+$ git remote add upstream git@github.com:firstcontributions/first-contributions.git
+$ git remote -v
+↓ origin    git@github.com:USERNAME/first-contributions.git
+↓ upstream  git@github.com:firstcontributions/first-contributions.git
+
+$ git checkout -b add-me-USERNAME
+$ echo "- USERNAME" >> Contributors.md
+$ git commit -am "Add USERNAME to contributors"
+$ git push -u origin add-me-USERNAME
+
+# (UI) Открой PR из своего fork в оригинал
+# base: firstcontributions/first-contributions:main
+# compare: USERNAME/first-contributions:add-me-USERNAME
+
+
+================================================================
+  УРОК 22 — ISSUES КАК ТРЕКЕР
+================================================================
+
+# (UI) Issues → New issue × 3 раза с разными метками: bug, enhancement, documentation
+# (UI) Issues → Milestones → New milestone → "v1.1"
+# (UI) Привяжи issue к milestone
+
+# Шаблон bug report
+$ mkdir -p .github/ISSUE_TEMPLATE
+$ cat > .github/ISSUE_TEMPLATE/bug_report.md << 'EOF'
+---
+name: Bug report
+about: Сообщить об ошибке
+labels: bug
+---
+## Что ожидалось
+
+## Что случилось
+
+## Шаги воспроизведения
+EOF
+
+$ git add .github
+$ git commit -m "chore: add bug report template"
+$ git push
+
+# (UI) Попробуй New issue — теперь предложит шаблон Bug report
+
+
+================================================================
+  КОНТРОЛЬНАЯ ТОЧКА 4 — ВЕТКА → PR → MERGE → КОНФЛИКТ
+================================================================
+
+1. # Первая ветка
+   $ cd ~/notes-app
+   $ git checkout main && git pull
+   $ git checkout -b feature/add-title
+
+   # В app.js добавь строку:
+   # console.log("Notes App v1");
+
+   $ git commit -am "feat: add app title log"
+   $ git push -u origin feature/add-title
+
+2. (UI) Compare & pull request → Title → Description → Create PR
+
+3. (UI) Files changed → комментарий → Review → Approve → Squash and merge → Delete branch
+
+4. $ git checkout main
+   $ git pull
+   $ git branch -d feature/add-title
+   $ git log --oneline
+
+5. # Две конфликтующих ветки
+   $ git checkout -b feature/version-a
+   # Замени в app.js: 'console.log("Notes App v1");'
+   # на: 'console.log("Notes App - personal notes manager");'
+   $ git commit -am "feat: better app title"
+   $ git push -u origin feature/version-a
+
+   $ git checkout main
+   # НЕ делай pull
+   $ git checkout -b feature/version-b
+   # Замени ту же строку на: 'console.log("=== Notes App ===");'
+   $ git commit -am "feat: decorated app title"
+   $ git push -u origin feature/version-b
+
+6. # (UI) Создай PR из version-a → merge
+   # (UI) Создай PR из version-b → будет конфликт
+
+7. # Разрешаем локально:
+   $ git checkout feature/version-b
+   $ git pull origin main
+   # Получишь конфликт в app.js
+   # Открой и оставь финальную версию:
+   # console.log("=== Notes App - personal notes manager ===");
+   $ git add app.js
+   $ git commit
+   $ git push
+
+8. (UI) Squash and merge → Delete branch
+   $ git checkout main
+   $ git pull
+   $ git branch -D feature/version-b
+
+
+================================================================
+  УРОК 23 — INTERACTIVE REBASE ДЛЯ ПОДЧИСТКИ ИСТОРИИ
+================================================================
+Сюжет: 4 wip-коммита превращаем в один аккуратный.
+
+$ git checkout -b feature/auth
+$ for msg in "wip" "fix typo" "more wip" "oops"; do
+    echo "$msg" >> auth.py
+    git add auth.py
+    git commit -m "$msg"
+  done
+
+$ git log --oneline -4
+↓ abc1 oops
+↓ def2 more wip
+↓ ghi3 fix typo
+↓ jkl4 wip
+
+$ git rebase -i HEAD~4
+
+# В редакторе замени pick на squash для трёх верхних:
+# pick   jkl4 wip
+# squash ghi3 fix typo
+# squash def2 more wip
+# squash abc1 oops
+# Сохрани и закрой.
+
+# Откроется второй редактор для сообщения — напиши:
+# feat: add basic auth
+
+$ git log --oneline -4
+↓ один новый коммит вместо четырёх старых
+
+
+================================================================
+  УРОК 24 — РЕЛИЗ И ТЕГИ
+================================================================
+Сюжет: выпускаем первый релиз.
+
+$ git checkout main
+$ git pull
+
+$ git tag -a v1.0.0 -m "First stable release: CLI args, README, CI"
+
+$ git show v1.0.0
+↓ tag v1.0.0
+↓ Tagger: ...
+↓ First stable release: ...
+
+$ git push origin --tags
+↓ * [new tag]         v1.0.0 -> v1.0.0
+
+# (UI) Releases → Draft a new release → tag v1.0.0 → описание → Publish
+
+
+================================================================
+  УРОК 25 — GITHUB ACTIONS
+================================================================
+Сюжет: автоматизируем проверку при каждом push.
+
+$ mkdir -p .github/workflows
+
+$ cat > .github/workflows/run.yml << 'EOF'
+name: Run script
+on: [push, pull_request]
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python main.py "Test City"
+EOF
+
+$ git add .github/workflows/run.yml
+$ git commit -m "ci: run script on every push"
+$ git push
+
+# (UI) Вкладка Actions → должен идти workflow "Run script"
+# (UI) Кликни на запуск → на job → увидишь логи
+
+
+================================================================
+  УРОК 26 — GITHUB PAGES
+================================================================
+Сюжет: публикуем сайт-визитку проекта.
+
+$ cat > index.html << 'EOF'
+<!DOCTYPE html>
+<html>
+<head><title>Weather CLI</title></head>
+<body>
+  <h1>Weather CLI</h1>
+  <p>Source: <a href="https://github.com/USERNAME/weather-cli">GitHub</a></p>
+</body>
+</html>
+EOF
+
+$ git add index.html
+$ git commit -m "docs: add landing page"
+$ git push
+
+# (UI) Settings → Pages → Source: Deploy from a branch
+# (UI) Branch: main / (root) → Save
+# (UI) Через 1-2 минуты появится URL: https://USERNAME.github.io/weather-cli/
+
+# Обновление страницы — Pages переопубликует автоматически:
+$ echo "<p>Updated</p>" >> index.html
+$ git commit -am "docs: update landing"
+$ git push
+
+
+================================================================
+  КОНТРОЛЬНАЯ ТОЧКА 5 (ФИНАЛЬНАЯ) — ПОЛНЫЙ OPEN-SOURCE ЦИКЛ
+================================================================
+
+1. (UI) Создай issue: "Add list of notes feature"
+   В описании — чек-лист с тремя пунктами
+
+2. $ git checkout main && git pull
+   $ git checkout -b feature/notes-list
+
+   $ cat > app.js << 'EOF'
+const notes = [];
+
+function addNote(text) {
+  notes.push({ id: notes.length + 1, text, createdAt: new Date() });
+  console.log(`Added: ${text}`);
+}
+
+function listNotes() {
+  notes.forEach(n => console.log(`${n.id}. ${n.text}`));
+}
+
+addNote("Купить хлеб");
+addNote("Позвонить маме");
+listNotes();
+EOF
+
+   $ git commit -am "feat: add notes list with add and list functions"
+   $ git push -u origin feature/notes-list
+
+3. (UI) PR → в описании: "Closes #1" → Squash and merge
+
+4. (UI) Add file → LICENSE → Choose a license template → MIT
+
+   $ git checkout main && git pull
+   $ git checkout -b docs/community-files
+
+   # README.md обновляем содержимым проекта
+   # CONTRIBUTING.md — как контрибьютить
+
+   $ git commit -am "docs: add README and CONTRIBUTING"
+   $ git push -u origin docs/community-files
+   # (UI) PR → merge
+
+5. $ git checkout main && git pull
+   $ git checkout -b ci/run-on-push
+   $ mkdir -p .github/workflows
+
+   $ cat > .github/workflows/run.yml << 'EOF'
+name: Run app
+on: [push, pull_request]
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node app.js
+EOF
+
+   $ git commit -am "ci: run app on every push and PR"
+   $ git push -u origin ci/run-on-push
+   # (UI) PR → merge
+
+6. $ git checkout main && git pull
+   $ git tag -a v1.0.0 -m "First release with notes list"
+   $ git push origin --tags
+   # (UI) Releases → Draft a new release → v1.0.0 → описание → Publish
+
+7. (UI) Профиль → Customize your pins → отметь notes-app → Save
+
+8. (UI) Settings → Branches → Add branch protection rule
+   #      Branch name pattern: main
+   #      ✓ Require a pull request before merging
+   #      ✓ Require status checks to pass
+
+   # Проверка, что main защищён:
+   $ echo "test" >> README.md
+   $ git commit -am "direct push test"
+   $ git push
+   ↓ remote: error: GH006: Protected branch update failed
+
+   $ git reset --hard HEAD~1
+
+
+================================================================
+  ШПАРГАЛКА — САМЫЕ ЧАСТЫЕ КОМАНДЫ
+================================================================
+
+# Настройка
+git config --global user.name "Имя"
+git config --global user.email "email"
+git config --list --global
+
+# Создание / клонирование
+git init
+git clone URL
+git clone --depth 1 URL
+
+# Базовый цикл
+git status
+git add file
+git add .
+git commit -m "msg"
+git commit -am "msg"
+git commit --amend --no-edit
+
+# История
+git log
+git log --oneline
+git log --oneline --graph --all --decorate
+git show HEAD
+git blame file
+git reflog
+
+# Отмена
+git restore file                    # отменить локальные изменения
+git restore --staged file           # убрать из staging
+git reset --soft HEAD~1             # откатить коммит, сохранить в staging
+git reset HEAD~1                    # откатить коммит, сохранить в рабочей копии
+git reset --hard HEAD~1             # откатить ВСЁ
+git revert <hash>                   # обратный коммит (безопасно)
+
+# Ветки
+git branch
+git branch -a
+git checkout -b name
+git switch name
+git branch -d name
+git branch -D name
+
+# Слияние
+git merge name
+git merge --squash name
+git merge --no-ff name
+git merge --abort
+
+# Remote
+git remote -v
+git remote add origin URL
+git remote set-url origin URL
+git fetch
+git pull
+git pull --rebase
+git push
+git push -u origin name
+git push --force-with-lease
+
+# Rebase
+git rebase main
+git rebase -i HEAD~5
+git cherry-pick <hash>
+
+# Теги
+git tag
+git tag -a v1.0.0 -m "..."
+git push origin --tags
+git push origin --delete v1.0.0
+
+# SSH
+ssh-keygen -t ed25519 -C "email"
+cat ~/.ssh/id_ed25519.pub
+ssh -T git@github.com
+
+# Stash
+git stash
+git stash list
+git stash pop
+git stash drop
+
+# GitHub CLI (gh)
+gh auth login
+gh repo create
+gh pr create
+gh pr list
+gh pr checkout 42
+gh pr merge 42 --squash --delete-branch
+gh issue create
+gh run watch
+
+
+================================================================
+  УСПЕХОВ В ОСВОЕНИИ GIT И GITHUB!
+  Если что-то непонятно — возвращайся к соответствующему уроку.
+================================================================

@@ -274,7 +274,8 @@ tr:hover td { background: #f8f9fa; }
   </div>
 
   <div class="sidebar-title">С чего начать</div>
-  <div class="nav-item active" data-section="s0"><span class="nav-num">00</span>Быстрый старт<span class="nav-check" data-check="s0"></span></div>
+  <div class="nav-item active" data-section="vsc"><span class="nav-num">VS</span>Visual Studio Code<span class="nav-check" data-check="vsc"></span></div>
+  <div class="nav-item" data-section="s0"><span class="nav-num">00</span>Быстрый старт<span class="nav-check" data-check="s0"></span></div>
 
   <div class="sidebar-title">Основы</div>
   <div class="nav-item" data-section="s1"><span class="nav-num">01</span>Что такое Git<span class="nav-check" data-check="s1"></span></div>
@@ -347,8 +348,187 @@ tr:hover td { background: #f8f9fa; }
 
 <main class="main-content">
 
+<!-- ===== VS Code intro ===== -->
+<section class="section active" id="vsc">
+  <h1>Готовим VS Code и первый проект</h1>
+  <div class="lesson-meta">
+    <span><strong>Урок −1</strong></span>
+    <span>Время: 10–15 минут</span>
+    <span class="difficulty beginner">Начальный</span>
+  </div>
+
+  <p>Прежде чем работать с Git, нужно одно — место, где будем писать код. В этом курсе используем <strong>Visual Studio Code</strong>: бесплатный редактор от Microsoft, де-факто стандарт у разработчиков. В нём встроен терминал, есть Git-интеграция и удобное переключение между файлами.</p>
+
+  <div class="info-box">
+    <strong>Это разовая подготовка</strong>
+    Дальше во всех уроках уже подразумевается, что VS Code установлен и ты умеешь открывать в нём папку.
+  </div>
+
+  <h2>1. Установка VS Code</h2>
+  <ol>
+    <li>Открой <code>code.visualstudio.com</code></li>
+    <li>Сайт автоматически предложит версию для твоей системы — нажми большую синюю кнопку Download</li>
+    <li>Установи как обычное приложение:
+      <ul>
+        <li><strong>macOS:</strong> распакуй zip, перетащи Visual Studio Code.app в папку Applications</li>
+        <li><strong>Windows:</strong> запусти .exe, при установке поставь галочки «Add to PATH» и «Open with Code»</li>
+        <li><strong>Linux:</strong> установи .deb / .rpm через пакетный менеджер</li>
+      </ul>
+    </li>
+    <li>Запусти VS Code — должно открыться окно с приветственным экраном</li>
+  </ol>
+
+  <h2>2. Команда code в терминале</h2>
+  <p>После установки VS Code добавляет команду <code>code</code>, которая открывает папку прямо из терминала:</p>
+<pre><code>$ code .            # открыть текущую папку
+$ code my-project   # открыть папку my-project</code></pre>
+
+  <p>Если команда не работает на macOS — открой VS Code, нажми <code>Cmd+Shift+P</code> (Command Palette), набери «Shell Command: Install 'code' command in PATH», нажми Enter. На Windows работает из коробки.</p>
+
+  <h2>3. Знакомство с интерфейсом</h2>
+  <p>Открой VS Code и осмотрись. Слева — узкая полоса с иконками, это <strong>Activity Bar</strong>:</p>
+  <ul>
+    <li><strong>Explorer</strong> (две страницы) — файловый менеджер</li>
+    <li><strong>Search</strong> (лупа) — поиск по всему проекту</li>
+    <li><strong>Source Control</strong> (ветка) — встроенная работа с Git</li>
+    <li><strong>Run and Debug</strong> (треугольник с жуком) — запуск и отладка</li>
+    <li><strong>Extensions</strong> (квадратики) — магазин расширений</li>
+  </ul>
+  <p>Снизу — <strong>статус-бар</strong>: текущая ветка Git, кодировка, язык файла, позиция курсора.</p>
+
+  <h2>4. Создаём папку проекта</h2>
+
+  <h3>Вариант A — через терминал (рекомендуется)</h3>
+  <p>Открой системный терминал (или Git Bash на Windows) и выполни:</p>
+<pre><code>$ cd ~                # перейти в домашнюю папку
+$ mkdir weather-cli   # создать папку проекта
+$ cd weather-cli      # зайти в неё
+$ code .              # открыть в VS Code (точка = текущая папка)</code></pre>
+
+  <p>VS Code откроется уже на нужной папке. В Explorer слева увидишь её имя.</p>
+
+  <h3>Вариант B — через файловый менеджер</h3>
+  <ol>
+    <li>Открой Finder (macOS) или Проводник (Windows)</li>
+    <li>Перейди в домашнюю папку</li>
+    <li>Создай новую папку: правой кнопкой → «Новая папка» → назови <code>weather-cli</code></li>
+    <li>Открой VS Code → меню <strong>File → Open Folder</strong> → выбери созданную папку → Open</li>
+  </ol>
+
+  <h3>Вариант C — прямо из VS Code</h3>
+  <ol>
+    <li>В VS Code: <strong>File → New Window</strong></li>
+    <li>На приветственном экране: <strong>Open Folder</strong></li>
+    <li>В диалоге создай новую папку прямо там (на Mac: правый клик → New Folder) и выбери её</li>
+  </ol>
+
+  <div class="info-box tip">
+    <strong>Доверие к папке</strong>
+    Когда впервые открываешь новую папку, VS Code спрашивает «Do you trust the authors of the files in this folder?». Если это твоя папка — нажми <strong>Yes, I trust the authors</strong>. Это включает все возможности редактора (без доверия часть фич отключается ради безопасности).
+  </div>
+
+  <h2>5. Открываем встроенный терминал</h2>
+  <p>В курсе все Git-команды выполняются в терминале. VS Code умеет открывать его прямо в окне редактора, в той же папке:</p>
+  <ul>
+    <li><strong>Меню:</strong> Terminal → New Terminal</li>
+    <li><strong>Горячая клавиша:</strong> <code>Ctrl+`</code> (или <code>Cmd+`</code> на Mac)</li>
+  </ul>
+  <p>Внизу появится терминал, уже находящийся внутри папки проекта. Можно сразу писать <code>git init</code> и другие команды.</p>
+
+  <p>Управление панелью терминала:</p>
+  <ul>
+    <li><strong>+</strong> — открыть ещё один терминал</li>
+    <li><strong>Дропдаун</strong> (рядом с +) — выбрать тип: bash, zsh, PowerShell, Git Bash</li>
+    <li><strong>Иконка корзины</strong> — закрыть терминал</li>
+    <li><strong>Split</strong> — разделить на два рядом</li>
+  </ul>
+
+  <div class="info-box warning">
+    <strong>Какой терминал выбрать на Windows</strong>
+    Если установлен Git for Windows, в дропдауне будет вариант <strong>Git Bash</strong>. Выбирай именно его — он работает как Linux/macOS-терминал, и все команды из курса будут одинаковые. PowerShell тоже работает, но синтаксис некоторых команд отличается.
+  </div>
+
+  <h2>6. Создаём первые файлы</h2>
+
+  <h3>Через интерфейс VS Code</h3>
+  <ol>
+    <li>В Explorer слева наведи курсор на имя папки проекта</li>
+    <li>Появятся иконки рядом — клик на <strong>New File</strong> (страница с плюсом)</li>
+    <li>Введи имя: <code>README.md</code></li>
+    <li>Откроется пустой файл — пиши содержимое, сохраняй <code>Cmd+S</code> / <code>Ctrl+S</code></li>
+  </ol>
+
+  <h3>Через терминал</h3>
+<pre><code>$ touch README.md                    # пустой файл
+$ echo "# Weather CLI" &gt; README.md   # сразу с содержимым</code></pre>
+
+  <p>После создания файл появится в Explorer. Двойной клик — откроется для редактирования.</p>
+
+  <h2>7. Полезные расширения для работы с Git</h2>
+  <p>Открой Extensions (квадратики в Activity Bar или <code>Cmd+Shift+X</code>) и установи:</p>
+  <ul>
+    <li><strong>GitLens</strong> — показывает прямо в коде, кто и когда менял каждую строку, обзор истории, графы веток</li>
+    <li><strong>Git Graph</strong> — красивая визуализация истории и веток</li>
+    <li><strong>GitHub Pull Requests and Issues</strong> — управление PR и issues прямо из VS Code</li>
+  </ul>
+
+  <p>Если будешь писать на Python (как в этом курсе):</p>
+  <ul>
+    <li><strong>Python</strong> (от Microsoft) — подсветка, дебаг, IntelliSense</li>
+    <li><strong>Pylance</strong> — современный type-checker</li>
+  </ul>
+
+  <p>Для удобства редактирования:</p>
+  <ul>
+    <li><strong>Material Icon Theme</strong> — красивые иконки файлов и папок в Explorer</li>
+    <li><strong>indent-rainbow</strong> — подсветка отступов</li>
+    <li><strong>Error Lens</strong> — ошибки видны прямо в строке кода</li>
+  </ul>
+
+  <h2>8. Самые полезные горячие клавиши</h2>
+  <table>
+    <tr><th>macOS</th><th>Windows / Linux</th><th>Что делает</th></tr>
+    <tr><td><code>Cmd+P</code></td><td><code>Ctrl+P</code></td><td>Быстрый переход к файлу по имени</td></tr>
+    <tr><td><code>Cmd+Shift+P</code></td><td><code>Ctrl+Shift+P</code></td><td>Command Palette — любая команда</td></tr>
+    <tr><td><code>Cmd+S</code></td><td><code>Ctrl+S</code></td><td>Сохранить</td></tr>
+    <tr><td><code>Cmd+B</code></td><td><code>Ctrl+B</code></td><td>Скрыть/показать Explorer</td></tr>
+    <tr><td><code>Cmd+`</code></td><td><code>Ctrl+`</code></td><td>Открыть/закрыть терминал</td></tr>
+    <tr><td><code>Cmd+/</code></td><td><code>Ctrl+/</code></td><td>Закомментировать строку</td></tr>
+    <tr><td><code>Cmd+D</code></td><td><code>Ctrl+D</code></td><td>Выделить следующее совпадение</td></tr>
+    <tr><td><code>Cmd+Shift+F</code></td><td><code>Ctrl+Shift+F</code></td><td>Поиск по всему проекту</td></tr>
+    <tr><td><code>Cmd+,</code></td><td><code>Ctrl+,</code></td><td>Открыть настройки</td></tr>
+  </table>
+
+  <h2>9. Source Control — Git без терминала</h2>
+  <p>Когда папка станет Git-репозиторием (после <code>git init</code>), вкладка <strong>Source Control</strong> в Activity Bar оживёт:</p>
+  <ul>
+    <li>Все изменённые файлы появятся списком</li>
+    <li>Рядом с каждым — иконки: + (add), ↩ (discard)</li>
+    <li>Сверху — поле для сообщения коммита и кнопка <strong>Commit</strong></li>
+    <li>В правом нижнем углу — текущая ветка, клик переключает</li>
+  </ul>
+  <p>Можно работать и через UI, и через терминал — выбирай что удобнее. В курсе сосредоточимся на командной строке, чтобы понять что под капотом.</p>
+
+  <h2>Чек-лист готовности</h2>
+  <div class="cp-criteria">
+    <h3>Готов к курсу, если</h3>
+    <ul>
+      <li>VS Code установлен и запускается</li>
+      <li>Знаешь, как создать папку и открыть её в редакторе</li>
+      <li>Умеешь открыть встроенный терминал (<code>Ctrl+`</code> или <code>Cmd+`</code>)</li>
+      <li>Создавал хотя бы один тестовый файл и сохранял его</li>
+      <li>На Windows — выбран Git Bash как терминал по умолчанию</li>
+    </ul>
+  </div>
+
+  <div class="nav-buttons">
+    <span></span>
+    <button class="btn primary" onclick="markDone('vsc'); go('s0')">Дальше: быстрый старт с Git</button>
+  </div>
+</section>
+
 <!-- ===== 00 Quick Start ===== -->
-<section class="section active" id="s0">
+<section class="section" id="s0">
   <h1>Быстрый старт</h1>
   <div class="lesson-meta">
     <span><strong>Урок 0</strong></span>
@@ -6769,7 +6949,7 @@ git push origin --tags</code></pre>
 
 <script>
 const STORAGE_KEY = "github-course-progress-v1";
-const ALL_LESSONS = ["s0","s1","s2","s3","s4","cp1","proj-intro","s5","s6","s7","s8","s9","s10","cp2","s11","s12","s13","s14","s15","cp3","s16","s17","s18","s19","s20","cp4","s21","s22","s23","s24","s25","s26","cp5","c1","c2","c3","c4","c5","c6","c7","c8","ghui","md","proj1","proj2","proj3"];
+const ALL_LESSONS = ["vsc","s0","s1","s2","s3","s4","cp1","proj-intro","s5","s6","s7","s8","s9","s10","cp2","s11","s12","s13","s14","s15","cp3","s16","s17","s18","s19","s20","cp4","s21","s22","s23","s24","s25","s26","cp5","c1","c2","c3","c4","c5","c6","c7","c8","ghui","md","proj1","proj2","proj3"];
 
 let progress = loadProgress();
 
